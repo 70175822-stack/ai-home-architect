@@ -1,11 +1,16 @@
 import json
+import os
 import sqlite3
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-DB_PATH = Path(__file__).parent / "projects.db"
+DB_PATH = (
+    Path("/tmp/projects.db")
+    if os.getenv("K_SERVICE")
+    else Path(__file__).parent / "projects.db"
+)
 
 
 def get_connection() -> sqlite3.Connection:

@@ -4,6 +4,8 @@ backend/__pycache__/
 backend/*.pyc
 backend/projects.db
 backend/.env
+backend/vendor/
+backend/static/
 
 # Node / Vite
 frontend/node_modules/
