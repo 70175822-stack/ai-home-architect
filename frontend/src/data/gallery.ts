@@ -1,0 +1,178 @@
+import type { DesignRequest } from '../types';
+
+export interface GalleryDesign {
+  id: string;
+  title: string;
+  category: 'Modern' | 'Luxury' | 'Pakistani' | 'Minimalist';
+  styleLabel: string;
+  plotSummary: string;
+  specs: string;
+  imageUrl: string;
+  description: string;
+  preset: DesignRequest;
+}
+
+export const GALLERY_DESIGNS: GalleryDesign[] = [
+  {
+    id: 'mod-pak-5marla',
+    title: '5 Marla Modern Pakistani Villa',
+    category: 'Pakistani',
+    styleLabel: 'Modern Pakistani',
+    plotSummary: '25 × 45 ft (1,125 sq ft)',
+    specs: '3 Bed · 3 Bath · Drawing Room · Car Porch',
+    imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
+    description:
+      'Compact single-story layout balancing a formal guest drawing room, car porch, open TV lounge, and three private bedrooms.',
+    preset: {
+      plot_area: 1125,
+      plot_width: 25,
+      plot_length: 45,
+      unit: 'Square Feet',
+      floors: 1,
+      bedrooms: 3,
+      bathrooms: 3,
+      kitchens: 1,
+      living_rooms: 1,
+      drawing_room: true,
+      car_parking: true,
+      balcony: true,
+      garden: false,
+      style: 'Modern Pakistani',
+    },
+  },
+  {
+    id: 'modern-glass-30x50',
+    title: 'Glass Pavilion Contemporary Home',
+    category: 'Modern',
+    styleLabel: 'Modern',
+    plotSummary: '30 × 50 ft (1,500 sq ft)',
+    specs: '4 Bed · 4 Bath · 2 Floors · Balcony & Garden',
+    imageUrl: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80',
+    description:
+      'Double-story modern residence with an open-concept living core, upper terrace balcony, and front lawn.',
+    preset: {
+      plot_area: 1500,
+      plot_width: 30,
+      plot_length: 50,
+      unit: 'Square Feet',
+      floors: 2,
+      bedrooms: 4,
+      bathrooms: 4,
+      kitchens: 1,
+      living_rooms: 2,
+      drawing_room: false,
+      car_parking: true,
+      balcony: true,
+      garden: true,
+      style: 'Modern',
+    },
+  },
+  {
+    id: 'luxury-1kanal',
+    title: '1 Kanal Estate Residence',
+    category: 'Luxury',
+    styleLabel: 'Luxury',
+    plotSummary: '50 × 90 ft (4,500 sq ft)',
+    specs: '5 Bed · 6 Bath · 2 Kitchens · 2 Floors',
+    imageUrl: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80',
+    description:
+      'Expansive luxury estate featuring dual kitchens, grand drawing room, double car porch, landscaped front lawn, and upper lounge.',
+    preset: {
+      plot_area: 4500,
+      plot_width: 50,
+      plot_length: 90,
+      unit: 'Square Feet',
+      floors: 2,
+      bedrooms: 5,
+      bathrooms: 6,
+      kitchens: 2,
+      living_rooms: 2,
+      drawing_room: true,
+      car_parking: true,
+      balcony: true,
+      garden: true,
+      style: 'Luxury',
+    },
+  },
+  {
+    id: 'minimalist-urban',
+    title: 'Nordic Minimalist Townhouse',
+    category: 'Minimalist',
+    styleLabel: 'Minimalist',
+    plotSummary: '22 × 40 ft (880 sq ft)',
+    specs: '2 Bed · 2 Bath · 1 Floor · Smart Flow',
+    imageUrl: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80',
+    description:
+      'Efficient urban footprint maximizing daylighting and open living space without wasted corridor area.',
+    preset: {
+      plot_area: 880,
+      plot_width: 22,
+      plot_length: 40,
+      unit: 'Square Feet',
+      floors: 1,
+      bedrooms: 2,
+      bathrooms: 2,
+      kitchens: 1,
+      living_rooms: 1,
+      drawing_room: false,
+      car_parking: true,
+      balcony: false,
+      garden: false,
+      style: 'Minimalist',
+    },
+  },
+  {
+    id: 'trad-pak-10marla',
+    title: '10 Marla Traditional Courtyard House',
+    category: 'Pakistani',
+    styleLabel: 'Traditional Pakistani',
+    plotSummary: '35 × 65 ft (2,275 sq ft)',
+    specs: '4 Bed · 5 Bath · Drawing Room · 2 Floors',
+    imageUrl: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=900&q=80',
+    description:
+      'Classic 10 Marla layout with segregated guest reception, spacious family lounge, and shaded front veranda.',
+    preset: {
+      plot_area: 2275,
+      plot_width: 35,
+      plot_length: 65,
+      unit: 'Square Feet',
+      floors: 2,
+      bedrooms: 4,
+      bathrooms: 5,
+      kitchens: 2,
+      living_rooms: 2,
+      drawing_room: true,
+      car_parking: true,
+      balcony: true,
+      garden: true,
+      style: 'Traditional Pakistani',
+    },
+  },
+  {
+    id: 'minimalist-studio-2f',
+    title: 'Zen Courtyard Minimalist',
+    category: 'Minimalist',
+    styleLabel: 'Minimalist',
+    plotSummary: '28 × 45 ft (1,260 sq ft)',
+    specs: '3 Bed · 3 Bath · Garden · Balcony',
+    imageUrl: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=900&q=80',
+    description:
+      'Calm minimalist proportions with indoor-outdoor garden connection and clean rectangular zoning.',
+    preset: {
+      plot_area: 1260,
+      plot_width: 28,
+      plot_length: 45,
+      unit: 'Square Feet',
+      floors: 2,
+      bedrooms: 3,
+      bathrooms: 3,
+      kitchens: 1,
+      living_rooms: 1,
+      drawing_room: false,
+      car_parking: true,
+      balcony: true,
+      garden: true,
+      style: 'Minimalist',
+    },
+  },
+];
