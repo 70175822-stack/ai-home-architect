@@ -203,6 +203,38 @@ export const CreateDesignPage: React.FC<CreateDesignPageProps> = ({
         </div>
       )}
 
+      {/* Quick Presets */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-semibold text-slate-500 mr-1">Quick Presets:</span>
+        {[
+          { label: '5 Marla (25×45)', w: 25, l: 45, unit: 'Square Feet' as MeasurementUnit, floors: 1, beds: 3, baths: 3, style: 'Modern Pakistani' },
+          { label: '10 Marla (35×65)', w: 35, l: 65, unit: 'Square Feet' as MeasurementUnit, floors: 2, beds: 4, baths: 5, style: 'Traditional Pakistani' },
+          { label: '1 Kanal (50×90)', w: 50, l: 90, unit: 'Square Feet' as MeasurementUnit, floors: 2, beds: 5, baths: 6, style: 'Luxury' },
+          { label: 'Compact 2-Bed (20×35)', w: 20, l: 35, unit: 'Square Feet' as MeasurementUnit, floors: 1, beds: 2, baths: 2, style: 'Minimalist' },
+        ].map((p) => (
+          <button
+            key={p.label}
+            type="button"
+            onClick={() =>
+              setForm({
+                ...form,
+                plot_width: p.w,
+                plot_length: p.l,
+                plot_area: p.w * p.l,
+                unit: p.unit,
+                floors: p.floors,
+                bedrooms: p.beds,
+                bathrooms: p.baths,
+                style: p.style,
+              })
+            }
+            className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 text-xs font-semibold text-slate-700 hover:text-emerald-700 transition-all cursor-pointer shadow-2xs"
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
       <form onSubmit={validateAndSubmit} className="space-y-6">
         {/* Section 1: Plot Details */}
         <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-5">

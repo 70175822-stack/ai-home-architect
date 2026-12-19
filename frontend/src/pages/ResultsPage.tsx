@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import {
   BookmarkCheck,
+  Calculator,
   CheckCircle2,
   FileDown,
   Lightbulb,
@@ -21,6 +22,12 @@ interface ResultsPageProps {
   saving: boolean;
 }
 
+const FINISH_RATES = {
+  Standard: { pkrPerSqFt: 4800, usdPerSqFt: 115, desc: 'Grey structure + standard tiles & fixtures' },
+  Modern: { pkrPerSqFt: 6500, usdPerSqFt: 165, desc: 'Porcelain flooring, modular kitchen & LED lighting' },
+  Luxury: { pkrPerSqFt: 9200, usdPerSqFt: 240, desc: 'Imported marble, smart home & custom woodwork' },
+} as const;
+
 export const ResultsPage: React.FC<ResultsPageProps> = ({
   design,
   onSaveProject,
@@ -30,6 +37,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
 }) => {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [exportingPdf, setExportingPdf] = useState(false);
+  const [finishTier, setFinishTier] = useState<keyof typeof FINISH_RATES>('Modern');
 
   const handleDownloadPdf = async () => {
     setExportingPdf(true);
@@ -181,9 +189,62 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
           </div>
         </div>
 
-        {/* Right Column: Chart + AI Explanation + Recommendations */}
+        {/* Right Column: Chart + Cost Estimator + AI Explanation + Recommendations */}
         <div className="xl:col-span-4 space-y-6">
           <AreaDistributionChart design={design} />
+
+          {/* Estimated Construction Cost */}
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Calculator className="w-4.5 h-4.5 text-indigo-600" />
+                <h3 className="text-sm font-bold text-slate-900">Estimated Construction Cost</h3>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+              {(['Standard', 'Modern', 'Luxury'] as const).map((tier) => (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => setFinishTier(tier)}
+                  className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    finishTier === tier
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {tier}
+                </button>
+              ))}
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs text-slate-500">Est. PKR (Pakistan)</span>
+                <span className="text-base font-extrabold text-emerald-700">
+                  PKR{' '}
+                  {(
+                    (design.area_utilization.total_built_area *
+                      FINISH_RATES[finishTier].pkrPerSqFt) /
+                    1000000
+                  ).toFixed(2)}{' '}
+                  M
+                </span>
+              </div>
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs text-slate-500">Est. USD (Global)</span>
+                <span className="text-sm font-bold text-slate-800">
+                  $
+                  {Math.round(
+                    design.area_utilization.total_built_area *
+                      FINISH_RATES[finishTier].usdPerSqFt
+                  ).toLocaleString()}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-400 pt-1">
+                {FINISH_RATES[finishTier].desc}
+              </p>
+            </div>
+          </div>
 
           <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3">
             <div className="flex items-center gap-2">

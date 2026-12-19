@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import {
+  Armchair,
   Download,
   Maximize2,
   Minimize2,
@@ -37,6 +38,7 @@ export const FloorPlanSVG: React.FC<FloorPlanSVGProps> = ({ design, svgRef }) =>
   const [zoom, setZoom] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [showFurniture, setShowFurniture] = useState(true);
 
   const floor = design.floors[activeFloorIdx] || design.floors[0];
   const plotW = design.plot_dimensions.width;
@@ -179,6 +181,18 @@ export const FloorPlanSVG: React.FC<FloorPlanSVGProps> = ({ design, svgRef }) =>
         </div>
 
         <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => setShowFurniture((v) => !v)}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+              showFurniture
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+            }`}
+            title="Toggle Schematic Furniture"
+          >
+            <Armchair className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Furniture</span>
+          </button>
           <button
             onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.15).toFixed(2))))}
             className="p-2 rounded-lg text-slate-600 hover:bg-slate-100 border border-slate-200"
@@ -356,6 +370,87 @@ export const FloorPlanSVG: React.FC<FloorPlanSVGProps> = ({ design, svgRef }) =>
                     />
                   )}
 
+                  {/* Schematic Architectural Furniture */}
+                  {showFurniture && rw > 52 && rl > 52 && (
+                    <g opacity="0.35" stroke={palette.stroke} fill="none" strokeWidth="1.1">
+                      {room.type === 'bedroom' && (
+                        <>
+                          <rect
+                            x={rx + rw * 0.25}
+                            y={ry + 8}
+                            width={rw * 0.5}
+                            height={Math.min(rl * 0.45, 52)}
+                            rx={3}
+                            fill="#ffffff"
+                          />
+                          <rect
+                            x={rx + rw * 0.29}
+                            y={ry + 11}
+                            width={rw * 0.19}
+                            height={10}
+                            rx={2}
+                          />
+                          <rect
+                            x={rx + rw * 0.52}
+                            y={ry + 11}
+                            width={rw * 0.19}
+                            height={10}
+                            rx={2}
+                          />
+                        </>
+                      )}
+                      {(room.type === 'living' || room.type === 'drawing') && (
+                        <>
+                          <rect
+                            x={rx + 10}
+                            y={ry + 10}
+                            width={Math.min(rw * 0.48, 70)}
+                            height={14}
+                            rx={3}
+                            fill="#ffffff"
+                          />
+                          <rect
+                            x={rx + 10}
+                            y={ry + 28}
+                            width={14}
+                            height={Math.min(rl * 0.35, 42)}
+                            rx={3}
+                            fill="#ffffff"
+                          />
+                          <rect
+                            x={rx + 32}
+                            y={ry + 32}
+                            width={24}
+                            height={16}
+                            rx={2}
+                          />
+                        </>
+                      )}
+                      {room.type === 'kitchen' && (
+                        <>
+                          <path
+                            d={`M ${rx + 4} ${ry + 4} H ${rx + rw - 4} V ${ry + 18} H ${rx + 18} V ${ry + rl - 4} H ${rx + 4} Z`}
+                            fill="#ffffff"
+                          />
+                          <circle cx={rx + rw - 16} cy={ry + 11} r={3} />
+                          <circle cx={rx + rw - 26} cy={ry + 11} r={3} />
+                        </>
+                      )}
+                      {room.type === 'bathroom' && (
+                        <>
+                          <rect x={rx + 6} y={ry + 6} width={14} height={10} rx={3} fill="#ffffff" />
+                          <ellipse cx={rx + rw - 14} cy={ry + 12} rx={5} ry={7} fill="#ffffff" />
+                        </>
+                      )}
+                      {room.type === 'garden' && (
+                        <>
+                          <circle cx={rx + 18} cy={ry + 18} r={7} fill="#86efac" />
+                          <circle cx={rx + rw - 18} cy={ry + rl - 18} r={8} fill="#86efac" />
+                        </>
+                      )}
+                    </g>
+                  )}
+
                   {/* Room Label & Dimensions */}
                   <text
                     x={rx + rw / 2}
@@ -394,6 +489,15 @@ export const FloorPlanSVG: React.FC<FloorPlanSVGProps> = ({ design, svgRef }) =>
 
             {/* Schematic Doors & Windows */}
             {floor.rooms.map((room) => renderOpenings(room))}
+
+            {/* North Compass Rose */}
+            <g transform={`translate(${vbW - 26}, 28)`}>
+              <circle cx="0" cy="0" r="14" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1" />
+              <polygon points="0,-10 3.5,2 0,-1 -3.5,2" fill="#059669" />
+              <text x="0" y="10" textAnchor="middle" fontSize="7" fontWeight="800" fill="#334155">
+                N
+              </text>
+            </g>
 
             {/* Street / Front & Rear Indicators */}
             <text
