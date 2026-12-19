@@ -1,25 +1,50 @@
 import json
 import os
-import sqlite3
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+try:
+    import sqlite3
+
+    HAS_SQLITE = True
+except Exception:
+    sqlite3 = None  # type: ignore
+    HAS_SQLITE = False
 
 DB_PATH = (
     Path("/tmp/projects.db")
     if os.getenv("K_SERVICE")
     else Path(__file__).parent / "projects.db"
 )
+JSON_FALLBACK_PATH = Path("/tmp/projects.json")
 
 
-def get_connection() -> sqlite3.Connection:
+def _load_json_store() -> List[Dict[str, Any]]:
+    if not JSON_FALLBACK_PATH.exists():
+        return []
+    try:
+        return json.loads(JSON_FALLBACK_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def _save_json_store(items: List[Dict[str, Any]]) -> None:
+    JSON_FALLBACK_PATH.write_text(json.dumps(items), encoding="utf-8")
+
+
+def get_connection():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def init_db() -> None:
+    if not HAS_SQLITE:
+        if not JSON_FALLBACK_PATH.exists():
+            _save_json_store([])
+        return
     with get_connection() as conn:
         conn.execute(
             """
@@ -54,6 +79,25 @@ def save_project(
 ) -> Dict[str, Any]:
     project_id = str(uuid.uuid4())
     created_at = datetime.now(timezone.utc).isoformat()
+    record = {
+        "id": project_id,
+        "project_name": project_name,
+        "style": style,
+        "plot_area": plot_area,
+        "plot_width": plot_width,
+        "plot_length": plot_length,
+        "unit": unit,
+        "floors": floors,
+        "input_data": input_data,
+        "design_data": design_data,
+        "created_at": created_at,
+    }
+    if not HAS_SQLITE:
+        items = _load_json_store()
+        items.insert(0, record)
+        _save_json_store(items)
+        return record
+
     with get_connection() as conn:
         conn.execute(
             """
@@ -77,22 +121,13 @@ def save_project(
             ),
         )
         conn.commit()
-    return {
-        "id": project_id,
-        "project_name": project_name,
-        "style": style,
-        "plot_area": plot_area,
-        "plot_width": plot_width,
-        "plot_length": plot_length,
-        "unit": unit,
-        "floors": floors,
-        "input_data": input_data,
-        "design_data": design_data,
-        "created_at": created_at,
-    }
+    return record
 
 
 def list_projects() -> List[Dict[str, Any]]:
+    if not HAS_SQLITE:
+        return _load_json_store()
+
     with get_connection() as conn:
         rows = conn.execute(
             "SELECT * FROM projects ORDER BY created_at DESC"
@@ -118,6 +153,12 @@ def list_projects() -> List[Dict[str, Any]]:
 
 
 def get_project(project_id: str) -> Optional[Dict[str, Any]]:
+    if not HAS_SQLITE:
+        for item in _load_json_store():
+            if item.get("id") == project_id:
+                return item
+        return None
+
     with get_connection() as conn:
         row = conn.execute(
             "SELECT * FROM projects WHERE id = ?", (project_id,)
@@ -140,6 +181,14 @@ def get_project(project_id: str) -> Optional[Dict[str, Any]]:
 
 
 def delete_project(project_id: str) -> bool:
+    if not HAS_SQLITE:
+        items = _load_json_store()
+        filtered = [item for item in items if item.get("id") != project_id]
+        if len(filtered) == len(items):
+            return False
+        _save_json_store(filtered)
+        return True
+
     with get_connection() as conn:
         cursor = conn.execute("DELETE FROM projects WHERE id = ?", (project_id,))
         conn.commit()
